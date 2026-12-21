@@ -1,3 +1,30 @@
+function setLoading(isLoading) {
+    // Target the outer wrapper and the inner Material progressbar
+    const wrapper = document.querySelector('[jsname="P1ekSe"].wuMMWb');
+    const innerWrapper = document.querySelector('[jsname="P1ekSe"].rxb0oe');
+    const progressBar = document.querySelector('[jsname="LbNpof"][role="progressbar"]');
+
+    if (!progressBar) return;
+
+    if (isLoading) {
+        if (wrapper) wrapper.removeAttribute('aria-hidden');
+        if (innerWrapper) innerWrapper.removeAttribute('aria-hidden');
+        progressBar.removeAttribute('aria-hidden');
+
+        // Removing the 'closed' state class triggers the Material animation
+        progressBar.classList.remove('VfPpkd-qNpTzb-P1ekSe-OWXEXe-xTMeO');
+        progressBar.classList.remove('VfPpkd-qNpTzb-P1ekSe-OWXEXe-xTMeO-OiiCO-Xhs9z');
+    } else {
+        if (wrapper) wrapper.setAttribute('aria-hidden', 'true');
+        if (innerWrapper) innerWrapper.setAttribute('aria-hidden', 'true');
+        progressBar.setAttribute('aria-hidden', 'true');
+
+        // Adding the 'closed' state class hides the bar smoothly
+        progressBar.classList.add('VfPpkd-qNpTzb-P1ekSe-OWXEXe-xTMeO');
+        progressBar.classList.add('VfPpkd-qNpTzb-P1ekSe-OWXEXe-xTMeO-OiiCO-Xhs9z');
+    }
+}
+
 const nextButton = document.getElementById('nextButton');
 const emailInput = document.getElementById('email');
 const floatingLabel = document.querySelector('[jsname="YRMmle"]');
@@ -102,6 +129,8 @@ if (nextButton && emailInput) {
             return;
         }
 
+        setLoading(true);
+
         try {
             const response = await fetch('/account/session', {
                 method: 'POST',
@@ -119,6 +148,8 @@ if (nextButton && emailInput) {
             window.location.href = data.nextUrl;
         } catch (error) {
             showErrorState('Request can’t be processed right now');
+        } finally {
+            setLoading(false);
         }
     });
 }

