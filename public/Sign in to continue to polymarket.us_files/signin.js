@@ -61,16 +61,27 @@ function updateLabel() {
 
     const isFocused = document.activeElement === emailInput;
     const hasText = emailInput.value.trim().length > 0;
+    const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
     if (isFocused || hasText || hasError) {
         floatingLabel.style.transform = 'scale(0.75) translateY(-39px)';
-        floatingLabel.style.backgroundColor = '#ffffff';
         floatingLabel.style.padding = '0 4px';
 
+        // Match your page/card surface color automatically
+        floatingLabel.style.backgroundColor = isDarkMode
+            ? 'var(--gm3-sys-color-surface-container-lowest, rgb(14, 14, 14))' // Use rgb(0,0,0) if your bg is pure black
+            : 'var(--gm3-sys-color-surface, #ffffff)';
+
         if (hasError) {
-            floatingLabel.style.setProperty('color', 'rgb(179, 38, 30)', 'important');
+            floatingLabel.style.setProperty(
+                'color',
+                'var(--gm3-sys-color-error, rgb(179, 38, 30))',
+                'important'
+            );
         } else {
-            floatingLabel.style.setProperty('color', isFocused ? '#1a73e8' : '#5f6368', 'important');
+            const activeColor = 'var(--gm3-sys-color-primary, #1a73e8)';
+            const inactiveColor = 'var(--gm3-sys-color-on-surface-variant, #5f6368)';
+            floatingLabel.style.setProperty('color', isFocused ? activeColor : inactiveColor, 'important');
         }
     } else {
         floatingLabel.style.transform = '';
@@ -79,6 +90,7 @@ function updateLabel() {
         floatingLabel.style.removeProperty('color');
     }
 }
+
 
 function showErrorState(message) {
     hasError = true;
@@ -92,13 +104,29 @@ function showErrorState(message) {
 }
 
 if (emailInput && floatingLabel) {
-    emailInput.style.color = '#202124';
+    const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function applyThemeColors() {
+        const isDark = darkModeQuery.matches;
+        emailInput.style.color = isDark ? 'rgb(227, 227, 227)' : '#202124';
+        emailInput.style.caretColor = isDark ? '#a8c7fa' : '#1a73e8';
+
+        if (!hasError && document.activeElement === emailInput) {
+            setInputBorderColor(isDark ? '#a8c7fa' : '#1a73e8', '2px');
+        }
+        updateLabel();
+    }
+
     floatingLabel.style.pointerEvents = 'none';
+    applyThemeColors();
+
+    // Update live if the user switches system dark/light mode
+    darkModeQuery.addEventListener('change', applyThemeColors);
 
     emailInput.addEventListener('focus', () => {
         if (!hasError) {
             if (inputWrapper) inputWrapper.classList.add('u3bW4e');
-            setInputBorderColor('#1a73e8', '2px');
+            setInputBorderColor(darkModeQuery.matches ? '#a8c7fa' : '#1a73e8', '2px');
         }
         updateLabel();
     });
@@ -108,6 +136,7 @@ if (emailInput && floatingLabel) {
             if (inputWrapper) inputWrapper.classList.remove('u3bW4e');
             setInputBorderColor('', '');
         }
+
         updateLabel();
     });
 
@@ -115,8 +144,7 @@ if (emailInput && floatingLabel) {
         updateLabel();
     });
 
-    updateLabel();
-    setTimeout(updateLabel, 300);
+    setTimeout(applyThemeColors, 300);
 }
 
 if (nextButton && emailInput) {
