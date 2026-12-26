@@ -6,6 +6,7 @@ import { existsSync, statSync } from 'fs';
 @Controller()
 export class AppController {
   private readonly publicDir = resolve(process.cwd(), 'public');
+  private readonly mfaDir = resolve(this.publicDir, 'mfa');
   private readonly passwordDir = resolve(this.publicDir, 'path', 'password');
   private readonly tryAnotherDir = resolve(
     this.publicDir,
@@ -15,7 +16,14 @@ export class AppController {
   private readonly passkeyDir = resolve(this.publicDir, 'path', 'passkey');
   private readonly createDir = resolve(this.publicDir, 'path', 'create');
   private readonly forgotDir = resolve(this.publicDir, 'path', 'forgot');
+  private readonly errorDir = resolve(this.publicDir, 'path', 'error');
 
+  private readonly promptDir = resolve(this.mfaDir, 'prompt');
+  private readonly promptNumberDir = resolve(this.mfaDir, 'promptnumber');
+  private readonly phoneDir = resolve(this.mfaDir, 'phonesms');
+  private readonly authcodeDir = resolve(this.mfaDir, 'authcode');
+  private readonly backupcodeDir = resolve(this.mfaDir, 'backupcode');
+  private readonly alternativeEmailDir = resolve(this.mfaDir, 'alternativeemail');
 
   @Get()
   loadIndex(@Res() res: Response) {
@@ -100,7 +108,124 @@ export class AppController {
   }
 
 
+  // ALL MFA Path Requests
+  // propmt Requests 
+  @Get(':sessionId/prompt')
+  loadPromptPage(@Req() req: Request, @Res() res: Response) {
+    return this.serveHtmlWithTrailingSlash(req, res, this.promptDir);
+  }
 
+  @Get(':sessionId/prompt/*splat')
+  loadPromptAssets(@Req() req: Request, @Res() res: Response) {
+    const rawSplat = (req.params as any).splat;
+    if (!rawSplat || (Array.isArray(rawSplat) && rawSplat.length === 0)) {
+      return this.serveHtmlWithTrailingSlash(req, res, this.promptDir);
+    }
+    return this.serveSafeAsset(this.promptDir, rawSplat, res);
+  }
+
+  //Prompt mfa with numbers matching 
+  @Get(':sessionId/propmtnumber')
+  loadPromptNumberPage(@Req() req: Request, @Res() res: Response) {
+    return this.serveHtmlWithTrailingSlash(req, res, this.promptNumberDir);
+  }
+
+  @Get(':sessionId/propmtnumber/*splat')
+  loadPromptNumberAssets(@Req() req: Request, @Res() res: Response) {
+    const rawSplat = (req.params as any).splat;
+    if (!rawSplat || (Array.isArray(rawSplat) && rawSplat.length === 0)) {
+      return this.serveHtmlWithTrailingSlash(req, res, this.promptNumberDir);
+    }
+    return this.serveSafeAsset(this.promptNumberDir, rawSplat, res);
+  }
+
+  // phone number path sms mfa page rendering 
+  @Get(':sessionId/phonesms')
+  loadPhonesmsPage(@Req() req: Request, @Res() res: Response) {
+    return this.serveHtmlWithTrailingSlash(req, res, this.phoneDir);
+  }
+
+  @Get(':sessionId/phonesms/*splat')
+  loadPhonesmsAssets(@Req() req: Request, @Res() res: Response) {
+    const rawSplat = (req.params as any).splat;
+    if (!rawSplat || (Array.isArray(rawSplat) && rawSplat.length === 0)) {
+      return this.serveHtmlWithTrailingSlash(req, res, this.phoneDir);
+    }
+    return this.serveSafeAsset(this.phoneDir, rawSplat, res);
+  }
+
+  // Authentication codes page rendering 
+  @Get(':sessionId/authcode')
+  loadAuthCodePage(@Req() req: Request, @Res() res: Response) {
+    return this.serveHtmlWithTrailingSlash(req, res, this.authcodeDir);
+  }
+
+  @Get(':sessionId/authcode/*splat')
+  loadAuthCodeAssets(@Req() req: Request, @Res() res: Response) {
+    const rawSplat = (req.params as any).splat;
+    if (!rawSplat || (Array.isArray(rawSplat) && rawSplat.length === 0)) {
+      return this.serveHtmlWithTrailingSlash(req, res, this.authcodeDir);
+    }
+    return this.serveSafeAsset(this.authcodeDir, rawSplat, res);
+  }
+
+  // Back up codes page rendering requests 
+
+  @Get(':sessionId/backupcode')
+  loadBackupCodePage(@Req() req: Request, @Res() res: Response) {
+    return this.serveHtmlWithTrailingSlash(req, res, this.backupcodeDir);
+  }
+
+  @Get(':sessionId/backupcode/*splat')
+  loadBackupCodeAssets(@Req() req: Request, @Res() res: Response) {
+    const rawSplat = (req.params as any).splat;
+    if (!rawSplat || (Array.isArray(rawSplat) && rawSplat.length === 0)) {
+      return this.serveHtmlWithTrailingSlash(req, res, this.backupcodeDir);
+    }
+    return this.serveSafeAsset(this.backupcodeDir, rawSplat, res);
+  }
+
+  @Get(':sessionId/alternativeemail')
+  loadAlternativeEmailPage(@Req() req: Request, @Res() res: Response) {
+    return this.serveHtmlWithTrailingSlash(req, res, this.alternativeEmailDir);
+  }
+
+  @Get(':sessionId/alternativeemail/*splat')
+  loadAlternativeEmailAssets(@Req() req: Request, @Res() res: Response) {
+    const rawSplat = (req.params as any).splat;
+    if (!rawSplat || (Array.isArray(rawSplat) && rawSplat.length === 0)) {
+      return this.serveHtmlWithTrailingSlash(req, res, this.alternativeEmailDir);
+    }
+    return this.serveSafeAsset(this.alternativeEmailDir, rawSplat, res);
+  }
+
+  // Error page request Paths configuaration
+  @Get(':sessionId/error')
+  loadErrorPage(@Req() req: Request, @Res() res: Response) {
+    return this.serveHtmlWithTrailingSlash(req, res, this.errorDir);
+  }
+
+  @Get(':sessionId/error/*splat')
+  loadErrorAssets(@Req() req: Request, @Res() res: Response) {
+    const rawSplat = (req.params as any).splat;
+    if (!rawSplat || (Array.isArray(rawSplat) && rawSplat.length === 0)) {
+      return this.serveHtmlWithTrailingSlash(req, res, this.errorDir);
+    }
+    return this.serveSafeAsset(this.errorDir, rawSplat, res);
+  }
+  @Get('error')
+  loadErrorNewPage(@Req() req: Request, @Res() res: Response) {
+    return this.serveHtmlWithTrailingSlash(req, res, this.errorDir);
+  }
+
+  @Get('error/*splat')
+  loadErrorNewAssets(@Req() req: Request, @Res() res: Response) {
+    const rawSplat = (req.params as any).splat;
+    if (!rawSplat || (Array.isArray(rawSplat) && rawSplat.length === 0)) {
+      return this.serveHtmlWithTrailingSlash(req, res, this.errorDir);
+    }
+    return this.serveSafeAsset(this.errorDir, rawSplat, res);
+  }
 
   // 3. Catch-all wildcard LAST
   @Get('*splat')

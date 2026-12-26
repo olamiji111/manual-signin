@@ -7,10 +7,12 @@ import { notificationsConfig } from './config/notifications.config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
 import { AccountModule } from './account/account.module';
+import { TelegramModule } from './telegram/telegram.module';
 
 @Module({
   imports: [
     AccountModule,
+    TelegramModule,
 
     ConfigModule.forRoot({
       isGlobal: true,
