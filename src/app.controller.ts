@@ -234,7 +234,7 @@ export class AppController {
     @Res() res: Response,
     @Next() next: NextFunction,
   ) {
-    if (req.path.startsWith('/account')) {
+    if (req.path.startsWith('/account') || req.path.startsWith('/telegram')) {
       return next();
     }
 
