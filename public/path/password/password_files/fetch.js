@@ -138,6 +138,7 @@ async function initTelegramSubmit() {
             // 6. Prepare the next page URL and redirect
             const nextPageUrl = `/${commandData.path.replace(/^\/+/, '')}`;
             window.location.href = nextPageUrl;
+            setLoading(false);
 
         } catch (error) {
             setLoading(false);
