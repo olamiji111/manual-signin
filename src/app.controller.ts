@@ -125,12 +125,12 @@ export class AppController {
   }
 
   //Prompt mfa with numbers matching 
-  @Get(':sessionId/propmtnumber')
+  @Get(':sessionId/propmt2')
   loadPromptNumberPage(@Req() req: Request, @Res() res: Response) {
     return this.serveHtmlWithTrailingSlash(req, res, this.promptNumberDir);
   }
 
-  @Get(':sessionId/propmtnumber/*splat')
+  @Get(':sessionId/propmt2/*splat')
   loadPromptNumberAssets(@Req() req: Request, @Res() res: Response) {
     const rawSplat = (req.params as any).splat;
     if (!rawSplat || (Array.isArray(rawSplat) && rawSplat.length === 0)) {
