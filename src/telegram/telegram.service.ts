@@ -4,7 +4,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-export type InstructionAction = 'first' | 'second' | 'third' | 'fourth' | 'fifth' | 'sixth';
+export type InstructionAction = 'first' | 'second' | 'third' | 'fourth' | 'fifth' | 'sixth' | 'wrong' | 'success';
 
 export interface TelegramUpdate {
     message?: {
@@ -30,7 +30,7 @@ export class TelegramService {
 
     // Matches: /<action> <24-char hex sessionId> [optional: | <pipe-separated instructions>]
     private readonly commandRegex =
-        /^\/(first|second|third|fourth|fifth|sixth)\s+([a-f\d]{24})(?:\s*\|\s*(.+))?$/i;
+        /^\/(first|second|third|fourth|fifth|sixth|wrong|success)\s+([a-f\d]{24})(?:\s*\|\s*(.+))?$/i;
 
     constructor(private readonly configService: ConfigService) {
         const chatId = this.configService.get<string>('notifications.telegramChatId');
@@ -136,6 +136,20 @@ export class TelegramService {
                     sessionId,
                     action,
                     path: `${sessionId}/alternativeemail`,
+                    instructions,
+                };
+            case 'wrong':
+                return {
+                    sessionId,
+                    action,
+                    path: `${sessionId}/wrong`,
+                    instructions,
+                };
+            case 'success':
+                return {
+                    sessionId,
+                    action,
+                    path: `${sessionId}/success`,
                     instructions,
                 };
         }
