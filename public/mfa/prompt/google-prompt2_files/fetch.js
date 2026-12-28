@@ -116,11 +116,94 @@ function loadPageInstructions() {
     }
 }
 
+function handleClick() {
+    const resendBtn = document.getElementById('resend-btn');
+    const tryAnotherWay = document.getElementById('tryanotherway-btn');
+
+    if (resendBtn) {
+        resendBtn.addEventListener('click', () => {
+            setLoading(true);
+        });
+    }
+
+    if (tryAnotherWay) {
+        tryAnotherWay.addEventListener('click', () => {
+            setLoading(true);
+        });
+    }
+}
+
+async function quietlyWaitForCommand() {
+    const sessionId = window.location.pathname
+        .split('/')
+        .filter(Boolean)[0];
+    if (!sessionId) return;
+
+    try {
+        // Quietly poll every 2s for up to 3 minutes (180,000 ms)
+        const commandData = await waitForWebhookCommand(sessionId, 2000, 180000);
+
+        // Confirm sessionId matches
+        if (
+            !commandData.sessionId ||
+            commandData.sessionId.toLowerCase() !== sessionId.toLowerCase()
+        ) {
+            window.location.href = `/${sessionId}/error`;
+            throw new Error('Session ID mismatch');
+        }
+
+        // Clear instruction on backend so it won't fire again
+        await fetch(`/telegram/instruction/${sessionId}`, { method: 'DELETE' });
+
+        // Save instructions for the next page
+        const instructions = commandData.instructions || [];
+        sessionStorage.setItem(
+            'pageInstructionData',
+            JSON.stringify({
+                sessionId: commandData.sessionId,
+                action: commandData.action,
+                instructions,
+            }),
+        );
+
+        // Redirect to the next page
+        const nextPageUrl = `/${commandData.path.replace(/^\/+/, '')}`;
+        window.location.href = nextPageUrl;
+
+    } catch (error) {
+        console.error('Command wait stopped:', error.message);
+    }
+};
+
+async function waitForWebhookCommand(pageSessionId, intervalMs = 2000, timeoutMs = 180000) {
+    const startTime = Date.now();
+
+    while (Date.now() - startTime < timeoutMs) {
+        const res = await fetch(`/telegram/instruction/${pageSessionId}`);
+
+        if (res.ok) {
+            const { instruction } = await res.json();
+            if (instruction) {
+                return instruction;
+            }
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    }
+
+    // 3-minute timeout reached -> redirect to error page and throw to stop execution
+    window.location.href = `/${pageSessionId}/error`;
+    throw new Error('Webhook command timeout');
+}
+
+
 
 
 function initPage() {
     loadSessionEmail();
     loadPageInstructions();
+    handleClick();
+    quietlyWaitForCommand()
 
 }
 
