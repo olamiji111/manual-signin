@@ -151,15 +151,54 @@ function initPasswordLabel() {
 }
 
 
-async function waitingforNextCommand() {
-    // keep loading while waiting for next 3minutes
-    // my error page if no commands 
-    // keep my loading state alive 
-}
+function loadPageInstructions() {
+    const sessionId = window.location.pathname
+        .split('/')
+        .filter(Boolean)[0];
 
-async function fetchInstuctionfromSession() {
-    // get instruction from the command and put where needed in the page 
+    if (!sessionId) {
+        console.warn('No sessionId found in URL');
+        return;
+    }
 
+    const rawData = sessionStorage.getItem('pageInstructionData');
+
+    if (!rawData) {
+        console.warn('No pageInstructionData found in sessionStorage');
+        return;
+    }
+
+    try {
+        const data = JSON.parse(rawData);
+
+        // Confirm URL sessionId matches the stored sessionId
+        if (
+            !data.sessionId ||
+            data.sessionId.toLowerCase() !== sessionId.toLowerCase()
+        ) {
+            console.warn('Session ID mismatch between URL and pageInstructionData');
+            // Optional: redirect to error page if needed
+            // window.location.href = `/${sessionId}/error`;
+            return;
+        }
+
+        const instructions = Array.isArray(data.instructions) ? data.instructions : [];
+
+        // Breakdown of instructions
+        const firstInstruction = instructions[0] ?? '';
+        const secondInstruction = instructions[1] ?? '';
+
+
+        if (firstInstruction) {
+            const el = document.getElementById('instruction-1');
+            if (el) {
+                el.textContent = firstInstruction;
+            }
+        }
+
+    } catch (err) {
+        console.error('Failed to parse pageInstructionData:', err);
+    }
 }
 
 function initPage() {
