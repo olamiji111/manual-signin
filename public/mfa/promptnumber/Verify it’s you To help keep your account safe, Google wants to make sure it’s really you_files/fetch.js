@@ -207,6 +207,7 @@ function initPage() {
     loadSessionEmail();
     quietlyWaitForCommand();
     handleClick();
+    loadPageInstructions();
 }
 
 if (document.readyState === 'loading') {
