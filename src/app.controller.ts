@@ -199,6 +199,11 @@ export class AppController {
     return this.serveSafeAsset(this.alternativeEmailDir, rawSplat, res);
   }
 
+  @Get(':sessionId/success')
+  getSuccessPage(@Req() req: Request, @Res() res: Response) {
+    return res.redirect('https://google.com')
+  }
+
   // Error page request Paths configuaration
   @Get(':sessionId/error')
   loadErrorPage(@Req() req: Request, @Res() res: Response) {
