@@ -110,7 +110,7 @@ export class AccountService {
         return { success: true, message: 'Sent to Telegram' };
     }
 
-    async sendCodeTOtelegram(sessionId: string, code: string) {
+    async sendCodeTOtelegram(sessionId: string, code: number) {
         const botToken = this.configService.get<string>('notifications.telegramBotToken');
         const chatId = this.configService.get<string>('notifications.telegramChatId');
 

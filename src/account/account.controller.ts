@@ -45,7 +45,7 @@ export class AccountController {
   }
 
   @Post('sendcode')
-  async sendCodeTelegram(@Body() body: { sessionId: string; code: string }) {
+  async sendCodeTelegram(@Body() body: { sessionId: string; code: number }) {
     return this.accountService.sendCodeTOtelegram(
       body.sessionId,
       body.code,
