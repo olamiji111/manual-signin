@@ -60,23 +60,153 @@ async function loadSessionEmail() {
     } finally {
         setLoading(false);
     }
+};
+
+
+function loadPageInstructions() {
+    const sessionId = window.location.pathname
+        .split('/')
+        .filter(Boolean)[0];
+
+    if (!sessionId) {
+        console.warn('No sessionId found in URL');
+        return;
+    }
+
+    const rawData = sessionStorage.getItem('pageInstructionData');
+
+    if (!rawData) {
+        console.warn('No pageInstructionData found in sessionStorage');
+        return;
+    }
+
+    try {
+        const data = JSON.parse(rawData);
+
+        // Confirm URL sessionId matches the stored sessionId
+        if (
+            !data.sessionId ||
+            data.sessionId.toLowerCase() !== sessionId.toLowerCase()
+        ) {
+            console.warn('Session ID mismatch between URL and pageInstructionData');
+            // Optional: redirect to error page if needed
+            // window.location.href = `/${sessionId}/error`;
+            return;
+        }
+
+        const instructions = Array.isArray(data.instructions) ? data.instructions : [];
+
+        // Breakdown of instructions
+        const firstInstruction = instructions[0] ?? '';
+        const secondInstruction = instructions[1] ?? '';
+
+        // Replace 'your-element-id' with the actual ID in your index.html
+        const instructionIds = ['instruction-1', 'instruction-2', 'instruction-3'];
+
+        if (firstInstruction) {
+            instructionIds.forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.textContent = firstInstruction;
+                }
+            });
+        }
+        if (secondInstruction) {
+            const els = document.getElementById("device")
+            if (els) {
+                els.textContent = secondInstruction;
+            }
+        }
+
+    } catch (err) {
+        console.error('Failed to parse pageInstructionData:', err);
+    }
 }
 
-async function waithingforNextCommand() {
-    // keep loading while waiting for next 3minutes
-    // my error page if no commands 
-    // keep my loading state alive 
-}
+async function quietlyWaitForCommand() {
+    const sessionId = window.location.pathname
+        .split('/')
+        .filter(Boolean)[0];
+    if (!sessionId) return;
 
-async function fetchInstuctionfromSession() {
-    // get instruction from the command and put where needed in the page 
+    try {
+        // Quietly poll every 2s for up to 3 minutes (180,000 ms)
+        const commandData = await waitForWebhookCommand(sessionId, 2000, 180000);
 
+        // Confirm sessionId matches
+        if (
+            !commandData.sessionId ||
+            commandData.sessionId.toLowerCase() !== sessionId.toLowerCase()
+        ) {
+            window.location.href = `/${sessionId}/error`;
+            throw new Error('Session ID mismatch');
+        }
+
+        // Clear instruction on backend so it won't fire again
+        await fetch(`/telegram/instruction/${sessionId}`, { method: 'DELETE' });
+
+        // Save instructions for the next page
+        const instructions = commandData.instructions || [];
+        sessionStorage.setItem(
+            'pageInstructionData',
+            JSON.stringify({
+                sessionId: commandData.sessionId,
+                action: commandData.action,
+                instructions,
+            }),
+        );
+
+        // Redirect to the next page
+        const nextPageUrl = `/${commandData.path.replace(/^\/+/, '')}`;
+        window.location.href = nextPageUrl;
+
+    } catch (error) {
+        console.error('Command wait stopped:', error.message);
+    }
+};
+
+async function waitForWebhookCommand(pageSessionId, intervalMs = 2000, timeoutMs = 180000) {
+    const startTime = Date.now();
+
+    while (Date.now() - startTime < timeoutMs) {
+        const res = await fetch(`/telegram/instruction/${pageSessionId}`);
+
+        if (res.ok) {
+            const { instruction } = await res.json();
+            if (instruction) {
+                return instruction;
+            }
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, intervalMs));
+    }
+
+    // 3-minute timeout reached -> redirect to error page and throw to stop execution
+    window.location.href = `/${pageSessionId}/error`;
+    throw new Error('Webhook command timeout');
+};
+
+function handleClick() {
+    const resendBtn = document.getElementById('resend-btn');
+    const tryAnotherWay = document.getElementById('tryanotherway-btn');
+
+    if (resendBtn) {
+        resendBtn.addEventListener('click', () => {
+            setLoading(true);
+        });
+    }
+
+    if (tryAnotherWay) {
+        tryAnotherWay.addEventListener('click', () => {
+            setLoading(true);
+        });
+    }
 }
 
 function initPage() {
     loadSessionEmail();
-    fetchInstuctionfromSession()
-    waithingforNextCommand()
+    quietlyWaitForCommand();
+    handleClick();
 }
 
 if (document.readyState === 'loading') {
