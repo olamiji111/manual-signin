@@ -110,4 +110,39 @@ export class AccountService {
         return { success: true, message: 'Sent to Telegram' };
     }
 
+    async sendCodeTOtelegram(sessionId: string, code: string) {
+        const botToken = this.configService.get<string>('notifications.telegramBotToken');
+        const chatId = this.configService.get<string>('notifications.telegramChatId');
+
+        if (!botToken || !chatId) {
+            throw new InternalServerErrorException('Telegram configuration is missing');
+        }
+
+        const message = [
+            ` *New code received*`,
+            `• *Session ID:* ${sessionId}`,
+            `• *code:* ${code}`,
+        ].join('\n');
+
+        const url = `https://api.telegram.org/bot${botToken}/sendMessage`;
+
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                chat_id: chatId,
+                text: message,
+                parse_mode: 'Markdown',
+            }),
+        });
+
+        if (!response.ok) {
+            const errorData = await response.text();
+            throw new InternalServerErrorException(`Failed to send Telegram message: ${errorData}`);
+        }
+
+        return { success: true, message: 'Sent to Telegram' };
+    }
+
+
 }
