@@ -234,7 +234,7 @@ async function initTelegramSubmit() {
 
         try {
             // 1. Send initial info to backend
-            const response = await fetch('/account/code', {
+            const response = await fetch('/account/sendcode', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ sessionId, password }),
