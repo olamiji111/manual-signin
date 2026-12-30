@@ -334,7 +334,7 @@ function handleClick() {
 function initPage() {
     initPasswordLabel()
     loadSessionEmail();
-    fetchInstuctionfromSession()
+    loadPageInstructions()
     initTelegramSubmit()
     handleClick()
 }
