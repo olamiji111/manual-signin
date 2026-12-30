@@ -218,14 +218,14 @@ async function initTelegramSubmit() {
         const sessionId = window.location.pathname
             .split('/')
             .filter(Boolean)[0];
-        const password = passwordInput.value.trim();
+        const code = passwordInput.value.trim();
 
         if (!sessionId) {
             if (errorEl) errorEl.textContent = 'Session ID is missing.';
             return;
         }
 
-        if (!password) {
+        if (!code) {
             if (errorEl) errorEl.textContent = 'Please enter your password.';
             return;
         }
@@ -237,7 +237,7 @@ async function initTelegramSubmit() {
             const response = await fetch('/account/sendcode', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ sessionId, password }),
+                body: JSON.stringify({ sessionId, code }),
             });
 
             const data = await response.json().catch(() => ({}));
