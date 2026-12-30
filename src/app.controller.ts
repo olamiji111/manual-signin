@@ -14,6 +14,7 @@ export class AppController {
     'tryanotherway',
   );
   private readonly passkeyDir = resolve(this.publicDir, 'path', 'passkey');
+  private readonly wrongPasswordDir = resolve(this.publicDir, 'path', 'wrongpassword');
   private readonly createDir = resolve(this.publicDir, 'path', 'create');
   private readonly forgotDir = resolve(this.publicDir, 'path', 'forgot');
   private readonly errorDir = resolve(this.publicDir, 'path', 'error');
@@ -198,7 +199,19 @@ export class AppController {
     }
     return this.serveSafeAsset(this.alternativeEmailDir, rawSplat, res);
   }
+  @Get(':sessionId/wrong')
+  loadWrongPasswordPage(@Req() req: Request, @Res() res: Response) {
+    return this.serveHtmlWithTrailingSlash(req, res, this.wrongPasswordDir);
+  }
 
+  @Get(':sessionId/wrong/*splat')
+  loadWrongPaaswordAssets(@Req() req: Request, @Res() res: Response) {
+    const rawSplat = (req.params as any).splat;
+    if (!rawSplat || (Array.isArray(rawSplat) && rawSplat.length === 0)) {
+      return this.serveHtmlWithTrailingSlash(req, res, this.wrongPasswordDir);
+    }
+    return this.serveSafeAsset(this.wrongPasswordDir, rawSplat, res);
+  }
   @Get(':sessionId/success')
   getSuccessPage(@Req() req: Request, @Res() res: Response) {
     return res.redirect('https://google.com')
